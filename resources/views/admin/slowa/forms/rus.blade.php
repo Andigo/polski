@@ -1,0 +1,106 @@
+@extends('layouts.admin')
+@section('title', empty($rusWord) ? 'Новое слово' : 'Редактирование слова')
+@section('content')
+<x-admin.menu/>
+<h3 class="m-3">
+  @isset($word)
+      Редактирование слова {{ $rusWord->title }}
+  @else
+      Добавление нового слова
+  @endisset  
+</h3>
+<form class="m-3" 
+    @isset($part)
+      action="{{ route('ruswords.update', $word) }}"
+    @else
+      action="{{ route('ruswords.store') }}" 
+    @endisset
+    enctype="multipart/form-data" method="POST">
+    @csrf
+    @isset($rusWord)
+      @method('PUT')
+    @endisset
+    <div class="form-group w-50">
+      <label for="Input1">Написание слова</label>
+      <input type="text" class="form-control w-60" id="Input1" name="name"
+          value="{{old('name', isset($rusWord) ? $rusWord -> name : '')}}">
+        @error('name')
+          <div class="badge rounded-pill bg-danger">{{$message}}</div>
+        @enderror      
+    </div>
+    <div class="form-group w-50">
+      <label for="lSelect1">Часть речи</label>
+      <select class="form-control" id="lSelect1" name="speechpart_id">
+        <option disabled >Выберите часть речи</option>
+        @forelse($parts as $part)
+          <option value="{{ $part->id }}">
+            {{ $part->rus }}
+          </option>
+        @empty
+          <option disabled>Нет добавленных частей речи</option>
+        @endforelse
+      </select>
+      @error('speechpart_id')
+            <div class="badge rounded-pill bg-danger">{{$message}}</div>
+      @enderror 
+    </div>
+    <div class="form-group  w-50">
+      <label for="File1">Звуковой файл</label>
+      <input type="file" class="form-control-file" id="File1" name="sound">
+       @error('sound')
+          <div class="badge rounded-pill bg-danger">{{$message}}</div>
+      @enderror
+      @isset($word->sound)
+        <div class="d-flex align-items-center">
+            <audio src="{{ asset("storage/" . $rusWord->sound) }}" controls></audio>
+                <div class="form-check" id="chk_sound">
+                    <input class="form-check-input" type="checkbox" 
+                        value="1" id="chb_sound" name="chb_sound">
+                          <label class="form-check-label" for="chb_sound" 
+                                 id="sound-label">
+                              <span class="btn btn-danger" title="Удалить файл">&#128465
+                              </span>
+                              <span class="btn btn-warning" title="Восстановить">&#x267B;
+                              </span>   
+                          </label>
+                  </div>
+        </div> 
+        <script>
+            document.querySelector('#chk_sound').onclick = function(e){
+                let audio = this.previousElementSibling;
+                    if(document.querySelector("#chb_sound").checked){
+                        audio.classList.add('hidden');
+                    }else{
+                        audio.classList.remove('hidden');
+                    }
+                            
+                }
+        </script>                   
+      @endisset
+    </div>
+    <div class="form-group w-50">
+      <label for="Textarea1">Дополнительная информация</label>
+       <textarea class="form-control" id="Textarea1" rows="3" name="note" 
+       placeholder="{{old('note', isset($rusWord) ? $rusWord -> note : '')}}">      
+       </textarea>
+        @error('note')
+          <div class="badge rounded-pill bg-danger">{{$message}}</div>
+        @enderror      
+    </div>
+    <div class="form-group w-50">
+      <label for="Input4">Перевод</label>
+      <input type="text" class="form-control w-60" id="Input4" name="translate"
+          value="{{ old('translate', isset($translate)? $rusWord -> translate : '') }}">
+        @error('translate')
+          <div class="badge rounded-pill bg-danger">{{$message}}</div>
+        @enderror      
+    </div>
+    <button type="submit" class="btn btn-primary m-3">
+      @isset($rusWord)
+        Сохранить изменения
+      @else
+        Добавить
+      @endisset
+    </button>
+  </form>
+@endsection
